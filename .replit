@@ -24,12 +24,12 @@ args = "LiveKit Voice Agent"
 name = "LiveKit Voice Agent"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python3 main.py start"
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python3 main.py dev"
 
 [agent]
 stack = "PNPM_WORKSPACE"
