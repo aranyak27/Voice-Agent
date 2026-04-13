@@ -18,24 +18,3 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
-
-[[ports]]
-localPort = 8080
-externalPort = 8080
-
-[[ports]]
-localPort = 8081
-externalPort = 8081
-
-[[ports]]
-localPort = 19896
-externalPort = 80
-
-[userenv]
-
-[userenv.shared]
-
-[userenv.shared."LIVEKIT_URL=wss:"]
-
-[userenv.shared."LIVEKIT_URL=wss:".""]
-"voiceaiaranyak-z4qcxrcz.livekit.cloud LIVEKIT_API_KEY=APICdV6AH4ir3TF LIVEKIT_API_SECRET=yjwU4XfjM7znlAcC5Az1e" = "livekit url"
