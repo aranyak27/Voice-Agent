@@ -82,7 +82,7 @@ class CustomerSupportAgent(Agent):
         super().__init__(
             instructions=instructions,
             stt=deepgram.STT(),
-            llm=google.LLM(model="gemini-1.5-flash"),
+            llm=google.LLM(model="gemini-2.0-flash"),
             tts=cartesia.TTS(),
         )
 
