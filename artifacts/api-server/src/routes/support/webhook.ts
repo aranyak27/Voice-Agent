@@ -17,7 +17,10 @@ router.get("/support/webhook/tickets", async (req, res) => {
       .from(supportTickets)
       .orderBy(desc(supportTickets.createdAt));
 
-    const baseUrl = process.env.PUBLIC_API_URL ?? `${req.protocol}://${req.get("host")}/api`;
+    const devDomain = process.env.REPLIT_DEV_DOMAIN;
+    const baseUrl =
+      process.env.PUBLIC_API_URL ??
+      (devDomain ? `https://${devDomain}/api` : `${req.protocol}://${req.get("host")}/api`);
 
     const enriched = tickets.map((t) => ({
       ...t,
