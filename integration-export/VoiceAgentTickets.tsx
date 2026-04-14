@@ -4,8 +4,8 @@
  * Drop this file into your Agent Console project (src/components/ or similar).
  *
  * SETUP:
- *   1. Replace VOICE_AGENT_API with your deployed Voice Agent URL:
- *      e.g. "https://your-app.replit.app/api"
+ *   1. The VOICE_AGENT_API URL below is already set to the correct live endpoint.
+ *      If you deploy the Voice Agent, update it to the deployed .replit.app URL.
  *   2. Import and render <VoiceAgentTickets /> anywhere in your app.
  *
  * HOW IT WORKS:
@@ -17,7 +17,7 @@
 import { useState, useEffect, useCallback } from "react";
 
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
-const VOICE_AGENT_API = "https://YOUR_DEPLOYED_VOICE_AGENT_URL/api";
+const VOICE_AGENT_API = "https://8ef87c32-8ae2-4996-8f04-3eb5b4aec44b-00-2mizyyytfdfo.worf.replit.dev/api";
 const POLL_INTERVAL_MS = 30_000;
 // ─────────────────────────────────────────────────────────────────────────────
 
