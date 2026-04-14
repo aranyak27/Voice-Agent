@@ -262,7 +262,7 @@ async def entrypoint(ctx: JobContext):
     await session.start(agent=agent, room=ctx.room)
     await session.say(greeting)
 
-    await ctx.wait_for_disconnect()
+    await session.wait_for_inactive()
     await agent.finalize_conversation(session)
 
 
