@@ -9,5 +9,7 @@
 export interface OpenaiConversation {
   id: number;
   title: string;
+  status: string;
+  summary?: string | null;
   createdAt: Date;
 }

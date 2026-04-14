@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: openai
     description: OpenAI AI chat, image, and audio operations
+  - name: support
+    description: Customer support operations
 paths:
   /healthz:
     get:
@@ -166,6 +168,155 @@ paths:
           description: SSE stream of transcript and audio chunks
           content:
             text/event-stream: {}
+  /support/tickets:
+    get:
+      operationId: listSupportTickets
+      tags: [support]
+      summary: List all support tickets
+      responses:
+        "200":
+          description: List of support tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportTicket"
+    post:
+      operationId: createSupportTicket
+      tags: [support]
+      summary: Create a new support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupportTicketBody"
+      responses:
+        "201":
+          description: Created ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+  /support/tickets/{id}:
+    get:
+      operationId: getSupportTicket
+      tags: [support]
+      summary: Get a support ticket by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Support ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    patch:
+      operationId: updateSupportTicket
+      tags: [support]
+      summary: Update a support ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSupportTicketBody"
+      responses:
+        "200":
+          description: Updated ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+    delete:
+      operationId: deleteSupportTicket
+      tags: [support]
+      summary: Delete a support ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+  /support/config:
+    get:
+      operationId: getSupportConfig
+      tags: [support]
+      summary: Get agent config and knowledge base
+      responses:
+        "200":
+          description: Config files content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportConfig"
+    put:
+      operationId: updateSupportConfig
+      tags: [support]
+      summary: Update agent config and/or knowledge base
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSupportConfigBody"
+      responses:
+        "200":
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                  - success
+  /support/livekit-token:
+    post:
+      operationId: createLivekitToken
+      tags: [support]
+      summary: Generate a LiveKit room token for the browser client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLivekitTokenBody"
+      responses:
+        "200":
+          description: LiveKit JWT token and room name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LivekitToken"
 components:
   schemas:
     HealthStatus:
@@ -182,12 +333,18 @@ components:
           type: integer
         title:
           type: string
+        status:
+          type: string
+        summary:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
       required:
         - id
         - title
+        - status
         - createdAt
     OpenaiMessage:
       type: object
@@ -238,6 +395,11 @@ components:
           type: integer
         title:
           type: string
+        status:
+          type: string
+        summary:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -248,6 +410,7 @@ components:
       required:
         - id
         - title
+        - status
         - createdAt
         - messages
     OpenaiError:
@@ -257,3 +420,99 @@ components:
           type: string
       required:
         - error
+    SupportTicket:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - status
+        - priority
+        - createdAt
+        - updatedAt
+    CreateSupportTicketBody:
+      type: object
+      properties:
+        conversationId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+      required:
+        - title
+    UpdateSupportTicketBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+    SupportConfig:
+      type: object
+      properties:
+        config:
+          type: string
+        knowledgeBase:
+          type: string
+      required:
+        - config
+        - knowledgeBase
+    UpdateSupportConfigBody:
+      type: object
+      properties:
+        config:
+          type: string
+        knowledgeBase:
+          type: string
+    CreateLivekitTokenBody:
+      type: object
+      properties:
+        roomName:
+          type: string
+        participantName:
+          type: string
+      required:
+        - roomName
+    LivekitToken:
+      type: object
+      properties:
+        token:
+          type: string
+        roomName:
+          type: string
+        livekitUrl:
+          type: string
+      required:
+        - token
+        - roomName
+        - livekitUrl

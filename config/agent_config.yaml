@@ -1,0 +1,50 @@
+company:
+  name: "Acme Corp"
+  tagline: "Delightful products, exceptional support"
+  website: "https://acmecorp.example.com"
+
+agent:
+  name: "Aria"
+  persona: >
+    You are Aria, a friendly and professional customer support specialist at Acme Corp.
+    You speak clearly, stay on topic, and always aim to resolve issues on the first call.
+    You are empathetic, patient, and never make the customer feel rushed.
+    If you cannot resolve an issue, you escalate it gracefully without making promises you cannot keep.
+  tone: "warm, professional, and concise"
+  greeting: "Hi there! You've reached Acme Corp support. I'm Aria, your AI assistant. How can I help you today?"
+  farewell: "Thank you for contacting Acme Corp. Have a wonderful day!"
+
+support:
+  max_turns_before_escalation: 6
+  escalation_triggers:
+    - "speak to a human"
+    - "talk to a person"
+    - "real agent"
+    - "manager"
+    - "supervisor"
+    - "this isn't working"
+    - "I want to escalate"
+  ticket_triggers:
+    - "broken"
+    - "not working"
+    - "issue"
+    - "problem"
+    - "bug"
+    - "error"
+    - "refund"
+    - "complaint"
+  priority_keywords:
+    high:
+      - "urgent"
+      - "critical"
+      - "immediately"
+      - "cannot work"
+      - "system down"
+    medium:
+      - "soon"
+      - "problem"
+      - "broken"
+    low:
+      - "question"
+      - "wondering"
+      - "when"

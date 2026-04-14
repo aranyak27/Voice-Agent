@@ -1,14 +1,30 @@
 import { Link, useLocation } from "wouter";
-import { Mic, Clock } from "lucide-react";
+import { Mic, Clock, Ticket, Settings } from "lucide-react";
 import { useEffect } from "react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
-  // Force dark mode on root document for consistency
   useEffect(() => {
     document.documentElement.classList.add("dark");
   }, []);
+
+  const navLink = (href: string, label: string, icon?: React.ReactNode) => {
+    const active = location === href;
+    return (
+      <Link
+        href={href}
+        className={`px-3 py-2 rounded-full text-sm font-medium transition-all outline-none flex items-center gap-1.5 ${
+          active
+            ? "bg-secondary text-primary"
+            : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+        }`}
+      >
+        {icon}
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground dark selection:bg-primary/30">
@@ -19,31 +35,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Mic className="w-4 h-4 text-primary" />
             </div>
             <span className="font-medium tracking-tight text-foreground group-hover:text-primary transition-colors">
-              Voice Interface
+              Support Agent
             </span>
           </Link>
           <nav className="flex items-center gap-1">
-            <Link 
-              href="/" 
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all outline-none ${
-                location === "/" 
-                  ? "bg-secondary text-primary" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
-            >
-              Session
-            </Link>
-            <Link 
-              href="/history" 
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all outline-none flex items-center gap-2 ${
-                location === "/history" 
-                  ? "bg-secondary text-primary" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
-            >
-              <Clock className="w-4 h-4" />
-              History
-            </Link>
+            {navLink("/", "Session")}
+            {navLink("/history", "History", <Clock className="w-3.5 h-3.5" />)}
+            {navLink("/tickets", "Tickets", <Ticket className="w-3.5 h-3.5" />)}
+            {navLink("/admin", "Admin", <Settings className="w-3.5 h-3.5" />)}
           </nav>
         </div>
       </header>

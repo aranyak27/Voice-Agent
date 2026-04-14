@@ -12,6 +12,8 @@ export interface HealthStatus {
 export interface OpenaiConversation {
   id: number;
   title: string;
+  status: string;
+  summary?: string | null;
   createdAt: string;
 }
 
@@ -39,6 +41,8 @@ export interface SendOpenaiVoiceMessageBody {
 export interface OpenaiConversationWithMessages {
   id: number;
   title: string;
+  status: string;
+  summary?: string | null;
   createdAt: string;
   messages: OpenaiMessage[];
 }
@@ -46,3 +50,54 @@ export interface OpenaiConversationWithMessages {
 export interface OpenaiError {
   error: string;
 }
+
+export interface SupportTicket {
+  id: number;
+  conversationId?: number | null;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSupportTicketBody {
+  conversationId?: number | null;
+  title: string;
+  description?: string;
+  status?: string;
+  priority?: string;
+}
+
+export interface UpdateSupportTicketBody {
+  title?: string;
+  description?: string;
+  status?: string;
+  priority?: string;
+}
+
+export interface SupportConfig {
+  config: string;
+  knowledgeBase: string;
+}
+
+export interface UpdateSupportConfigBody {
+  config?: string;
+  knowledgeBase?: string;
+}
+
+export interface CreateLivekitTokenBody {
+  roomName: string;
+  participantName?: string;
+}
+
+export interface LivekitToken {
+  token: string;
+  roomName: string;
+  livekitUrl: string;
+}
+
+export type UpdateSupportConfig200 = {
+  success: boolean;
+};

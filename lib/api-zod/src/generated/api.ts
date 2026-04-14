@@ -21,6 +21,8 @@ export const HealthCheckResponse = zod.object({
 export const ListOpenaiConversationsResponseItem = zod.object({
   id: zod.number(),
   title: zod.string(),
+  status: zod.string(),
+  summary: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListOpenaiConversationsResponse = zod.array(
@@ -44,6 +46,8 @@ export const GetOpenaiConversationParams = zod.object({
 export const GetOpenaiConversationResponse = zod.object({
   id: zod.number(),
   title: zod.string(),
+  status: zod.string(),
+  summary: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   messages: zod.array(
     zod.object({
@@ -104,4 +108,116 @@ export const SendOpenaiVoiceMessageParams = zod.object({
 
 export const SendOpenaiVoiceMessageBody = zod.object({
   audio: zod.string().describe("Base64-encoded audio data"),
+});
+
+/**
+ * @summary List all support tickets
+ */
+export const ListSupportTicketsResponseItem = zod.object({
+  id: zod.number(),
+  conversationId: zod.number().nullish(),
+  title: zod.string(),
+  description: zod.string(),
+  status: zod.string(),
+  priority: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListSupportTicketsResponse = zod.array(
+  ListSupportTicketsResponseItem,
+);
+
+/**
+ * @summary Create a new support ticket
+ */
+export const CreateSupportTicketBody = zod.object({
+  conversationId: zod.number().nullish(),
+  title: zod.string(),
+  description: zod.string().optional(),
+  status: zod.string().optional(),
+  priority: zod.string().optional(),
+});
+
+/**
+ * @summary Get a support ticket by ID
+ */
+export const GetSupportTicketParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSupportTicketResponse = zod.object({
+  id: zod.number(),
+  conversationId: zod.number().nullish(),
+  title: zod.string(),
+  description: zod.string(),
+  status: zod.string(),
+  priority: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a support ticket
+ */
+export const UpdateSupportTicketParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateSupportTicketBody = zod.object({
+  title: zod.string().optional(),
+  description: zod.string().optional(),
+  status: zod.string().optional(),
+  priority: zod.string().optional(),
+});
+
+export const UpdateSupportTicketResponse = zod.object({
+  id: zod.number(),
+  conversationId: zod.number().nullish(),
+  title: zod.string(),
+  description: zod.string(),
+  status: zod.string(),
+  priority: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a support ticket
+ */
+export const DeleteSupportTicketParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Get agent config and knowledge base
+ */
+export const GetSupportConfigResponse = zod.object({
+  config: zod.string(),
+  knowledgeBase: zod.string(),
+});
+
+/**
+ * @summary Update agent config and/or knowledge base
+ */
+export const UpdateSupportConfigBody = zod.object({
+  config: zod.string().optional(),
+  knowledgeBase: zod.string().optional(),
+});
+
+export const UpdateSupportConfigResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Generate a LiveKit room token for the browser client
+ */
+export const CreateLivekitTokenBody = zod.object({
+  roomName: zod.string(),
+  participantName: zod.string().optional(),
+});
+
+export const CreateLivekitTokenResponse = zod.object({
+  token: zod.string(),
+  roomName: zod.string(),
+  livekitUrl: zod.string(),
 });

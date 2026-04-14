@@ -74,5 +74,9 @@
     "vite": "catalog:",
     "wouter": "^3.3.5",
     "zod": "catalog:"
+  },
+  "dependencies": {
+    "@livekit/components-react": "^2.9.20",
+    "livekit-client": "^2.18.1"
   }
 }

@@ -6,6 +6,8 @@ import NotFound from "@/pages/not-found";
 import Layout from "@/components/layout";
 import VoiceAgent from "@/pages/home";
 import ConversationHistory from "@/pages/history";
+import TicketsPage from "@/pages/tickets";
+import AdminPage from "@/pages/admin";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +23,8 @@ function Router() {
       <Switch>
         <Route path="/" component={VoiceAgent} />
         <Route path="/history" component={ConversationHistory} />
+        <Route path="/tickets" component={TicketsPage} />
+        <Route path="/admin" component={AdminPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
