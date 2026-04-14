@@ -12,6 +12,10 @@ import {
 
 const router = Router();
 
+function isZodError(err: unknown): err is { issues: unknown[] } {
+  return typeof err === "object" && err !== null && Array.isArray((err as Record<string, unknown>).issues);
+}
+
 router.get("/support/tickets", async (req, res) => {
   try {
     const tickets = await db
@@ -40,6 +44,9 @@ router.post("/support/tickets", async (req, res) => {
       .returning();
     res.status(201).json(ticket);
   } catch (err) {
+    if (isZodError(err)) {
+      return res.status(400).json({ error: "Invalid request body", issues: err.issues });
+    }
     req.log.error({ err }, "Failed to create ticket");
     res.status(500).json({ error: "Failed to create ticket" });
   }
@@ -56,6 +63,9 @@ router.get("/support/tickets/:id", async (req, res) => {
     if (!ticket) return res.status(404).json({ error: "Ticket not found" });
     res.json(ticket);
   } catch (err) {
+    if (isZodError(err)) {
+      return res.status(400).json({ error: "Invalid ticket id" });
+    }
     req.log.error({ err }, "Failed to get ticket");
     res.status(500).json({ error: "Failed to get ticket" });
   }
@@ -75,6 +85,9 @@ router.patch("/support/tickets/:id", async (req, res) => {
     if (!ticket) return res.status(404).json({ error: "Ticket not found" });
     res.json(ticket);
   } catch (err) {
+    if (isZodError(err)) {
+      return res.status(400).json({ error: "Invalid request", issues: err.issues });
+    }
     req.log.error({ err }, "Failed to update ticket");
     res.status(500).json({ error: "Failed to update ticket" });
   }
@@ -91,6 +104,9 @@ router.delete("/support/tickets/:id", async (req, res) => {
     if (!ticket) return res.status(404).json({ error: "Ticket not found" });
     res.status(204).send();
   } catch (err) {
+    if (isZodError(err)) {
+      return res.status(400).json({ error: "Invalid ticket id" });
+    }
     req.log.error({ err }, "Failed to delete ticket");
     res.status(500).json({ error: "Failed to delete ticket" });
   }

@@ -114,10 +114,10 @@ function TicketRow({ ticket }: { ticket: SupportTicket }) {
               <MessageSquare className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs text-muted-foreground">Linked to conversation</span>
               <a
-                href={`${import.meta.env.BASE_URL}history`.replace(/\/+/g, "/")}
+                href={`${import.meta.env.BASE_URL}history?conversationId=${ticket.conversationId}`.replace(/\/+/g, "/").replace("/?", "?")}
                 className="text-xs text-primary hover:underline font-medium"
               >
-                #{ticket.conversationId}
+                #{ticket.conversationId} →
               </a>
             </div>
           )}

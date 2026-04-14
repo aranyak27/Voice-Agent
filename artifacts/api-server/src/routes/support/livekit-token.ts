@@ -49,6 +49,10 @@ router.post("/support/livekit-token", async (req, res) => {
     const livekitUrl = process.env.LIVEKIT_URL ?? "";
     res.json({ token: jwt, roomName, livekitUrl, conversationId: conv.id });
   } catch (err) {
+    const isZodErr = typeof err === "object" && err !== null && Array.isArray((err as Record<string, unknown>).issues);
+    if (isZodErr) {
+      return res.status(400).json({ error: "Invalid request body" });
+    }
     req.log.error({ err }, "Failed to generate LiveKit token");
     res.status(500).json({ error: "Failed to generate token" });
   }
