@@ -57,13 +57,17 @@ Tone: {tone}.
 - After resolving an issue or after {max_turns} turns without resolution, proactively ask:
   "Is there anything else I can help you with today?"
 
+## Creating Tickets — IMPORTANT
+You MUST call create_support_ticket whenever ANY of these are true:
+- The customer reports a bug, error, or technical problem
+- The customer mentions billing, refunds, charges, or payments
+- The customer has a complaint or issue you cannot resolve immediately
+- You are about to escalate to a human
+Always create a ticket FIRST, then tell the customer their ticket number.
+
 ## Escalation
 If the customer says any of these (or similar): {', '.join(f'"{t}"' for t in escalation_triggers)},
-use the escalate_to_human tool immediately without arguing.
-
-## Creating Tickets
-If the customer reports a technical issue, billing problem, or complaint that you cannot immediately resolve,
-use the create_support_ticket tool to log it. Inform the customer of the ticket number.
+FIRST call create_support_ticket to log the issue, THEN call escalate_to_human.
 
 ## Knowledge Base
 Use the following information to answer questions accurately:
@@ -91,6 +95,27 @@ class CustomerSupportAgent(Agent):
             tts=cartesia.TTS(),
         )
 
+    async def _create_ticket(self, title: str, description: str, priority: str = "medium") -> int | None:
+        """Internal helper — creates a ticket and returns its ID, or None on failure."""
+        payload: dict = {
+            "title": title,
+            "description": description,
+            "priority": priority,
+        }
+        if self._conversation_id:
+            payload["conversationId"] = self._conversation_id
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                r = await client.post(f"{self._api_base}/support/tickets", json=payload)
+                r.raise_for_status()
+                ticket = r.json()
+                ticket_id = ticket.get("id")
+                if isinstance(ticket_id, int):
+                    self._ticket_ids.append(ticket_id)
+                return ticket_id
+        except Exception:
+            return None
+
     @function_tool
     async def create_support_ticket(
         self,
@@ -107,28 +132,13 @@ class CustomerSupportAgent(Agent):
             description: Detailed description of the problem the customer is experiencing
             priority: Ticket priority — one of: low, medium, high
         """
-        payload: dict = {
-            "title": title,
-            "description": description,
-            "priority": priority,
-        }
-        if self._conversation_id:
-            payload["conversationId"] = self._conversation_id
-
-        try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                r = await client.post(f"{self._api_base}/support/tickets", json=payload)
-                r.raise_for_status()
-                ticket = r.json()
-                ticket_id = ticket.get("id", "unknown")
-                if isinstance(ticket_id, int):
-                    self._ticket_ids.append(ticket_id)
-                return (
-                    f"Ticket #{ticket_id} created successfully with {priority} priority. "
-                    f"The customer will receive follow-up within the standard SLA."
-                )
-        except Exception as e:
-            return f"Failed to create ticket: {e}. Please ask the customer to contact support via email directly."
+        ticket_id = await self._create_ticket(title, description, priority)
+        if ticket_id is not None:
+            return (
+                f"Ticket #{ticket_id} created successfully with {priority} priority. "
+                f"The customer will receive follow-up within the standard SLA."
+            )
+        return "Failed to create ticket. Please ask the customer to contact support via email directly."
 
     @function_tool
     async def escalate_to_human(self, reason: str) -> str:
@@ -136,11 +146,21 @@ class CustomerSupportAgent(Agent):
         Escalate the conversation to a human support agent.
         Use this when the customer explicitly requests a human, or when the issue
         cannot be resolved through this conversation.
+        IMPORTANT: Always call create_support_ticket first before calling this.
 
         Args:
             reason: Brief reason for escalation
         """
         self._escalated = True
+
+        # Auto-create a ticket if none was created yet (safety net)
+        if not self._ticket_ids:
+            await self._create_ticket(
+                title=f"Escalation: {reason[:75]}",
+                description=reason,
+                priority="high",
+            )
+
         payload: dict = {"reason": reason}
         if self._conversation_id:
             payload["conversationId"] = self._conversation_id
@@ -151,10 +171,11 @@ class CustomerSupportAgent(Agent):
         except Exception:
             pass
 
+        ticket_note = f" (Ticket #{self._ticket_ids[-1]})" if self._ticket_ids else ""
         return (
-            "Escalation has been logged. A human specialist will contact the customer "
+            f"Escalation has been logged{ticket_note}. A human specialist will contact the customer "
             "via their registered email within 1 business hour. "
-            "Please let the customer know and say goodbye warmly."
+            "Please let the customer know their ticket number and say goodbye warmly."
         )
 
     @function_tool
