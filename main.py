@@ -6,7 +6,8 @@ import yaml
 from pathlib import Path
 from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions, cli
 from livekit.agents.llm import function_tool
-from livekit.plugins import deepgram, google, cartesia
+from livekit.plugins import deepgram, cartesia
+from livekit.plugins import openai as openai_plugin
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -82,7 +83,11 @@ class CustomerSupportAgent(Agent):
         super().__init__(
             instructions=instructions,
             stt=deepgram.STT(),
-            llm=google.LLM(model="gemini-2.0-flash"),
+            llm=openai_plugin.LLM(
+                model="gpt-4o-mini",
+                base_url=os.getenv("AI_INTEGRATIONS_OPENAI_BASE_URL"),
+                api_key=os.getenv("AI_INTEGRATIONS_OPENAI_API_KEY"),
+            ),
             tts=cartesia.TTS(),
         )
 
