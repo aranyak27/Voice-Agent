@@ -8,6 +8,7 @@ import VoiceAgent from "@/pages/home";
 import ConversationHistory from "@/pages/history";
 import TicketsPage from "@/pages/tickets";
 import AdminPage from "@/pages/admin";
+import IntegrationsPage from "@/pages/integrations";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/history" component={ConversationHistory} />
         <Route path="/tickets" component={TicketsPage} />
         <Route path="/admin" component={AdminPage} />
+        <Route path="/integrations" component={IntegrationsPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

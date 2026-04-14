@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Mic, Clock, Ticket, Settings } from "lucide-react";
+import { Mic, Clock, Ticket, Settings, Link2 } from "lucide-react";
 import { useEffect } from "react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -43,6 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {navLink("/history", "History", <Clock className="w-3.5 h-3.5" />)}
             {navLink("/tickets", "Tickets", <Ticket className="w-3.5 h-3.5" />)}
             {navLink("/admin", "Admin", <Settings className="w-3.5 h-3.5" />)}
+            {navLink("/integrations", "Integrate", <Link2 className="w-3.5 h-3.5" />)}
           </nav>
         </div>
       </header>
