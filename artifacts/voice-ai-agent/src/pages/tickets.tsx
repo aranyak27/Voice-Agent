@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useListSupportTickets, useUpdateSupportTicket, useDeleteSupportTicket } from "@workspace/api-client-react";
 import { getListSupportTicketsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ticket, RefreshCw, Trash2, ChevronDown } from "lucide-react";
+import { Ticket, RefreshCw, Trash2, ChevronDown, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -107,6 +107,19 @@ function TicketRow({ ticket }: { ticket: SupportTicket }) {
         <div className="px-4 pb-4 border-t border-border/50 pt-4 space-y-4">
           {ticket.description && (
             <p className="text-sm text-muted-foreground leading-relaxed">{ticket.description}</p>
+          )}
+
+          {ticket.conversationId && (
+            <div className="flex items-center gap-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">Linked to conversation</span>
+              <a
+                href={`${import.meta.env.BASE_URL}history`.replace(/\/+/g, "/")}
+                className="text-xs text-primary hover:underline font-medium"
+              >
+                #{ticket.conversationId}
+              </a>
+            </div>
           )}
 
           <div className="flex flex-wrap items-center gap-2">

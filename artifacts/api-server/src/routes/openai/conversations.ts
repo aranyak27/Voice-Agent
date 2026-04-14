@@ -68,6 +68,34 @@ router.get("/openai/conversations/:id", async (req, res) => {
   }
 });
 
+router.patch("/openai/conversations/:id", async (req, res) => {
+  try {
+    const { id } = GetOpenaiConversationParams.parse({ id: Number(req.params.id) });
+    const { status, summary } = req.body as { status?: string; summary?: string };
+    const updates: Record<string, unknown> = {};
+    if (status !== undefined) updates.status = status;
+    if (summary !== undefined) updates.summary = summary;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: "Nothing to update" });
+    }
+
+    const [updated] = await db
+      .update(conversations)
+      .set(updates)
+      .where(eq(conversations.id, id))
+      .returning();
+
+    if (!updated) {
+      return res.status(404).json({ error: "Conversation not found" });
+    }
+    res.json(updated);
+  } catch (err) {
+    req.log.error({ err }, "Failed to update conversation");
+    res.status(500).json({ error: "Failed to update conversation" });
+  }
+});
+
 router.delete("/openai/conversations/:id", async (req, res) => {
   try {
     const { id } = DeleteOpenaiConversationParams.parse({ id: Number(req.params.id) });

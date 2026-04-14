@@ -10,4 +10,5 @@ export interface LivekitToken {
   token: string;
   roomName: string;
   livekitUrl: string;
+  conversationId: number;
 }

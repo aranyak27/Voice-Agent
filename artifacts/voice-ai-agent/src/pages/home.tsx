@@ -18,14 +18,14 @@ import { ConnectionState } from "livekit-client";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-async function fetchLivekitToken(roomName: string, participantName: string) {
+async function fetchLivekitToken(participantName: string) {
   const r = await fetch(`${BASE}/api/support/livekit-token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ roomName, participantName }),
+    body: JSON.stringify({ roomName: `support-init`, participantName }),
   });
   if (!r.ok) throw new Error("Failed to get LiveKit token");
-  return r.json() as Promise<{ token: string; roomName: string; livekitUrl: string }>;
+  return r.json() as Promise<{ token: string; roomName: string; livekitUrl: string; conversationId: number }>;
 }
 
 function CallControls({ onDisconnect }: { onDisconnect: () => void }) {
@@ -69,7 +69,7 @@ function CallControls({ onDisconnect }: { onDisconnect: () => void }) {
   );
 }
 
-function LiveCallPanel({ roomName, token, livekitUrl, onEnd }: { roomName: string; token: string; livekitUrl: string; onEnd: () => void }) {
+function LiveCallPanel({ roomName, token, livekitUrl, conversationId, onEnd }: { roomName: string; token: string; livekitUrl: string; conversationId: number; onEnd: () => void }) {
   return (
     <LiveKitRoom
       token={token}
@@ -91,15 +91,16 @@ function LiveCallSection() {
   const [token, setToken] = useState<string | null>(null);
   const [roomName, setRoomName] = useState<string | null>(null);
   const [livekitUrl, setLivekitUrl] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<number | null>(null);
 
   const handleStartCall = async () => {
     setCallState("connecting");
     try {
-      const room = `support-${Date.now()}`;
-      const { token: jwt, roomName: rn, livekitUrl: lkUrl } = await fetchLivekitToken(room, "user");
+      const { token: jwt, roomName: rn, livekitUrl: lkUrl, conversationId: cId } = await fetchLivekitToken("user");
       setToken(jwt);
       setRoomName(rn);
       setLivekitUrl(lkUrl);
+      setConversationId(cId);
       setCallState("connected");
     } catch (err) {
       toast({ title: "Call failed", description: "Could not connect to support.", variant: "destructive" });
@@ -111,6 +112,7 @@ function LiveCallSection() {
     setToken(null);
     setRoomName(null);
     setLivekitUrl(null);
+    setConversationId(null);
     setCallState("idle");
   };
 
@@ -151,8 +153,8 @@ function LiveCallSection() {
           </>
         )}
 
-        {callState === "connected" && token && roomName && livekitUrl && (
-          <LiveCallPanel roomName={roomName} token={token} livekitUrl={livekitUrl} onEnd={handleEnd} />
+        {callState === "connected" && token && roomName && livekitUrl && conversationId !== null && (
+          <LiveCallPanel roomName={roomName} token={token} livekitUrl={livekitUrl} conversationId={conversationId} onEnd={handleEnd} />
         )}
       </div>
     </div>

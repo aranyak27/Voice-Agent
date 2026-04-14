@@ -96,6 +96,12 @@ export interface LivekitToken {
   token: string;
   roomName: string;
   livekitUrl: string;
+  conversationId: number;
+}
+
+export interface PatchOpenaiConversationBody {
+  status?: string;
+  summary?: string;
 }
 
 export type UpdateSupportConfig200 = {

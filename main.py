@@ -76,6 +76,8 @@ class CustomerSupportAgent(Agent):
     def __init__(self, instructions: str, api_base: str, conversation_id: int | None):
         self._api_base = api_base
         self._conversation_id = conversation_id
+        self._ticket_ids: list[int] = []
+        self._escalated = False
 
         super().__init__(
             instructions=instructions,
@@ -100,7 +102,7 @@ class CustomerSupportAgent(Agent):
             description: Detailed description of the problem the customer is experiencing
             priority: Ticket priority — one of: low, medium, high
         """
-        payload = {
+        payload: dict = {
             "title": title,
             "description": description,
             "priority": priority,
@@ -114,12 +116,14 @@ class CustomerSupportAgent(Agent):
                 r.raise_for_status()
                 ticket = r.json()
                 ticket_id = ticket.get("id", "unknown")
+                if isinstance(ticket_id, int):
+                    self._ticket_ids.append(ticket_id)
                 return (
                     f"Ticket #{ticket_id} created successfully with {priority} priority. "
                     f"The customer will receive follow-up within the standard SLA."
                 )
         except Exception as e:
-            return f"Failed to create ticket: {e}. Please inform the customer to email support@{self._api_base.split('//')[1].split(':')[0]} directly."
+            return f"Failed to create ticket: {e}. Please ask the customer to contact support via email directly."
 
     @function_tool
     async def escalate_to_human(self, reason: str) -> str:
@@ -131,7 +135,8 @@ class CustomerSupportAgent(Agent):
         Args:
             reason: Brief reason for escalation
         """
-        payload = {"reason": reason}
+        self._escalated = True
+        payload: dict = {"reason": reason}
         if self._conversation_id:
             payload["conversationId"] = self._conversation_id
 
@@ -190,6 +195,39 @@ class CustomerSupportAgent(Agent):
             "Use your best judgment or offer to create a support ticket."
         )
 
+    async def finalize_conversation(self, session: "AgentSession") -> None:
+        """Called when the session ends. Updates conversation status and summary."""
+        if not self._conversation_id:
+            return
+
+        status = "escalated" if self._escalated else "resolved"
+
+        ticket_note = ""
+        if self._ticket_ids:
+            ids = ", ".join(f"#{tid}" for tid in self._ticket_ids)
+            ticket_note = f" Support ticket(s) created: {ids}."
+
+        try:
+            history = session.history
+            turn_count = len([m for m in history.messages if m.role == "user"]) if history else 0
+        except Exception:
+            turn_count = 0
+
+        summary = (
+            f"Live support call with {turn_count} customer turn(s)."
+            f"{ticket_note}"
+            f" Call {status}."
+        )
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                await client.patch(
+                    f"{self._api_base}/openai/conversations/{self._conversation_id}",
+                    json={"status": status, "summary": summary},
+                )
+        except Exception as e:
+            print(f"[agent] Failed to finalize conversation: {e}")
+
 
 async def entrypoint(ctx: JobContext):
     cfg = load_config()
@@ -209,7 +247,8 @@ async def entrypoint(ctx: JobContext):
 
     if room_name and room_name.startswith("conv-"):
         try:
-            conversation_id = int(room_name.split("-")[1])
+            parts = room_name.split("-")
+            conversation_id = int(parts[1])
         except (IndexError, ValueError):
             pass
 
@@ -222,6 +261,9 @@ async def entrypoint(ctx: JobContext):
     session = AgentSession()
     await session.start(agent=agent, room=ctx.room)
     await session.say(greeting)
+
+    await ctx.wait_for_disconnect()
+    await agent.finalize_conversation(session)
 
 
 if __name__ == "__main__":

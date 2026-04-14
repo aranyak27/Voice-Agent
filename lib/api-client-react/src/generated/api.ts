@@ -26,6 +26,7 @@ import type {
   OpenaiConversationWithMessages,
   OpenaiError,
   OpenaiMessage,
+  PatchOpenaiConversationBody,
   SendOpenaiMessageBody,
   SendOpenaiVoiceMessageBody,
   SupportConfig,
@@ -373,6 +374,94 @@ export function useGetOpenaiConversation<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Update conversation status and/or summary
+ */
+export const getPatchOpenaiConversationUrl = (id: number) => {
+  return `/api/openai/conversations/${id}`;
+};
+
+export const patchOpenaiConversation = async (
+  id: number,
+  patchOpenaiConversationBody: PatchOpenaiConversationBody,
+  options?: RequestInit,
+): Promise<OpenaiConversation> => {
+  return customFetch<OpenaiConversation>(getPatchOpenaiConversationUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(patchOpenaiConversationBody),
+  });
+};
+
+export const getPatchOpenaiConversationMutationOptions = <
+  TError = ErrorType<OpenaiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof patchOpenaiConversation>>,
+    TError,
+    { id: number; data: BodyType<PatchOpenaiConversationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof patchOpenaiConversation>>,
+  TError,
+  { id: number; data: BodyType<PatchOpenaiConversationBody> },
+  TContext
+> => {
+  const mutationKey = ["patchOpenaiConversation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof patchOpenaiConversation>>,
+    { id: number; data: BodyType<PatchOpenaiConversationBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return patchOpenaiConversation(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PatchOpenaiConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof patchOpenaiConversation>>
+>;
+export type PatchOpenaiConversationMutationBody =
+  BodyType<PatchOpenaiConversationBody>;
+export type PatchOpenaiConversationMutationError = ErrorType<OpenaiError>;
+
+/**
+ * @summary Update conversation status and/or summary
+ */
+export const usePatchOpenaiConversation = <
+  TError = ErrorType<OpenaiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof patchOpenaiConversation>>,
+    TError,
+    { id: number; data: BodyType<PatchOpenaiConversationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof patchOpenaiConversation>>,
+  TError,
+  { id: number; data: BodyType<PatchOpenaiConversationBody> },
+  TContext
+> => {
+  return useMutation(getPatchOpenaiConversationMutationOptions(options));
+};
 
 /**
  * @summary Delete a conversation

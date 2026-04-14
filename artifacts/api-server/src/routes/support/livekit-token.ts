@@ -1,13 +1,14 @@
 import { Router } from "express";
 import { AccessToken, VideoGrants } from "livekit-server-sdk";
 import { CreateLivekitTokenBody } from "@workspace/api-zod";
+import { db, conversations } from "@workspace/db";
 
 const router = Router();
 
 router.post("/support/livekit-token", async (req, res) => {
   try {
     const body = CreateLivekitTokenBody.parse(req.body);
-    const { roomName, participantName = "user" } = body;
+    const { participantName = "user" } = body;
 
     const apiKey = process.env.LIVEKIT_API_KEY;
     const apiSecret = process.env.LIVEKIT_API_SECRET;
@@ -16,8 +17,22 @@ router.post("/support/livekit-token", async (req, res) => {
       return res.status(500).json({ error: "LiveKit credentials not configured" });
     }
 
+    const callTitle = `Live Support Call – ${new Date().toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })}`;
+
+    const [conv] = await db
+      .insert(conversations)
+      .values({ title: callTitle, status: "open" })
+      .returning();
+
+    const roomName = `conv-${conv.id}`;
+
     const grants: VideoGrants = {
-      roomCreate: false,
+      roomCreate: true,
       roomJoin: true,
       room: roomName,
       canPublish: true,
@@ -32,7 +47,7 @@ router.post("/support/livekit-token", async (req, res) => {
 
     const jwt = await token.toJwt();
     const livekitUrl = process.env.LIVEKIT_URL ?? "";
-    res.json({ token: jwt, roomName, livekitUrl });
+    res.json({ token: jwt, roomName, livekitUrl, conversationId: conv.id });
   } catch (err) {
     req.log.error({ err }, "Failed to generate LiveKit token");
     res.status(500).json({ error: "Failed to generate token" });

@@ -61,6 +61,26 @@ export const GetOpenaiConversationResponse = zod.object({
 });
 
 /**
+ * @summary Update conversation status and/or summary
+ */
+export const PatchOpenaiConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const PatchOpenaiConversationBody = zod.object({
+  status: zod.string().optional(),
+  summary: zod.string().optional(),
+});
+
+export const PatchOpenaiConversationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  status: zod.string(),
+  summary: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
  * @summary Delete a conversation
  */
 export const DeleteOpenaiConversationParams = zod.object({
@@ -220,4 +240,5 @@ export const CreateLivekitTokenResponse = zod.object({
   token: zod.string(),
   roomName: zod.string(),
   livekitUrl: zod.string(),
+  conversationId: zod.number(),
 });
